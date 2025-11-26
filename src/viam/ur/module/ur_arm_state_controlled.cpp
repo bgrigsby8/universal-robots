@@ -21,7 +21,8 @@ std::optional<URArm::state_::event_variant_> URArm::state_::state_controlled_::u
         return event_connection_lost_::data_communication_failure();
     }
 
-    if (!arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE))) {
+    if (!arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE)) &&
+        !arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_REDUCED_MODE))) {
         return event_stop_detected_{};
     }
 

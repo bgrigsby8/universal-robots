@@ -92,7 +92,10 @@ std::optional<URArm::state_::event_variant_> URArm::state_::state_independent_::
     }
 
     // If we aren't stopped, but the safety flags say we are, become stopped immediately.
-    if (!stopped() && !arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE))) {
+    // Accept both normal mode and reduced mode as valid operational states.
+    if (!stopped() && 
+        !arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE)) &&
+        !arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_REDUCED_MODE))) {
         return event_stop_detected_{};
     }
 
@@ -142,7 +145,9 @@ std::optional<URArm::state_::event_variant_> URArm::state_::state_independent_::
     // On the other hand, if we are stopped, and that condition has been resolved, clear it.
     //
     // TODO(RSDK-11621): Deal with three position enabling stops.
-    if (stopped() && arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE))) {
+    if (stopped() && 
+        (arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_NORMAL_MODE)) ||
+         arm_conn_->safety_status_bits->test(static_cast<size_t>(urtde::UrRtdeSafetyStatusBits::IS_REDUCED_MODE)))) {
         // ensure the arm is powered on
         if (!arm_conn_->robot_status_bits->test(static_cast<size_t>(urtde::UrRtdeRobotStatusBits::IS_POWER_ON))) {
             VIAM_SDK_LOG(debug) << "While in state " << describe()
